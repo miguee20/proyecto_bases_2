@@ -1,0 +1,62 @@
+[
+  {
+    "timestamp": "2025-08-24T04:08:07.808Z",
+    "type": "SUCCESS",
+    "operation": "Backup completo exitoso",
+    "details": "backup-completo-2025-08-24T04-08-07-555Z.sql"
+  },
+  {
+    "timestamp": "2025-08-24T04:12:46.166Z",
+    "type": "SUCCESS",
+    "operation": "Restauración exitosa",
+    "details": "C:\\Users\\migue\\OneDrive\\Escritorio\\proyecto_bases_localhost\\proyecto_bases\\backups\\backup-completo-2025-08-24T04-08-07-555Z.sql"
+  },
+  {
+    "timestamp": "2025-08-24T04:27:56.577Z",
+    "type": "SUCCESS",
+    "operation": "Restauración exitosa",
+    "details": "C:\\Users\\migue\\OneDrive\\Escritorio\\proyecto_bases_localhost\\proyecto_bases\\backups\\backup-completo-2025-08-24T04-08-07-555Z.sql"
+  },
+  {
+    "timestamp": "2025-08-24T23:01:02.281Z",
+    "type": "SUCCESS",
+    "operation": "Backup completo exitoso",
+    "details": "backup-completo-2025-08-24T23-01-01-974Z.sql"
+  },
+  {
+    "timestamp": "2025-08-24T23:01:14.833Z",
+    "type": "SUCCESS",
+    "operation": "Backup incremental exitoso",
+    "details": "backup-incremental-2025-08-24T23-01-14-684Z.sql"
+  },
+  {
+    "timestamp": "2025-08-25T03:22:32.445Z",
+    "type": "SUCCESS",
+    "operation": "Backup completo exitoso",
+    "details": "backup-completo-2025-08-25T03-22-32-212Z.sql"
+  },
+  {
+    "timestamp": "2025-08-28T18:23:30.802Z",
+    "type": "SUCCESS",
+    "operation": "Backup incremental exitoso",
+    "details": "backup-incremental-2025-08-28T18-23-30-576Z.sql"
+  },
+  {
+    "timestamp": "2025-08-28T19:16:45.271Z",
+    "type": "SUCCESS",
+    "operation": "Backup completo exitoso",
+    "details": "backup-completo-2025-08-28T19-16-44-665Z.sql"
+  },
+  {
+    "timestamp": "2025-08-28T19:16:57.876Z",
+    "type": "SUCCESS",
+    "operation": "Restauración exitosa",
+    "details": "C:\\Users\\migue\\OneDrive\\Escritorio\\proyecto_bases_client_server\\proyecto_bases\\backups\\backup-completo-2025-08-28T19-16-44-665Z.sql"
+  },
+  {
+    "timestamp": "2025-08-28T19:17:08.142Z",
+    "type": "SUCCESS",
+    "operation": "Restauración exitosa",
+    "details": "C:\\Users\\migue\\OneDrive\\Escritorio\\proyecto_bases_client_server\\proyecto_bases\\backups\\backup-completo-2025-08-24T04-08-07-555Z.sql"
+  }
+]

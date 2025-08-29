@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <script src="proveedores.js"></script>
+    <script src="ventas.js"></script>
+    <script src="compras.js"></script>
+    <script src="usuarios.js"></script>
+    <script src="backups.js"></script>
+    <title>Fragancia - Administrador</title>
+
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:wght@500&family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(270deg, #ff0066, #ff4d94, #a300cc, #7a00a3);
+            background-size: 400% 400%;
+            animation: gradientAnimation 6s infinite alternate;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 20px 5px 20px; /* más espacio arriba */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: fixed; /* Sidebar stays fixed */
+            height: 100vh; /* Full screen height */
+            top: 0;
+            left: 0;
+            z-index: 1000; /* Ensures it is on top of other elements */
+        }
+
+        .sidebar img {
+            width: 150px; /* Increased logo size */
+            height: 150px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+        }
+
+        #nombreUsuario {
+            color: white;
+            font-size: 1rem; /* Smaller text size for user name */
+            margin-bottom: 20px;
+            text-align: center; /* Center the name */
+        }
+
+        .menu button {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .menu button img {
+            transform: translateY(2px); 
+            width: 27px;
+            height: 27px;
+            margin-right: 15px;
+            vertical-align: middle;
+            object-fit: contain;
+        }
+
+        .menu button:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Content Section */
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            margin-left: 270px; /* Margin left to ensure space for the sidebar */
+            width: calc(100% - 270px); /* Ensure content takes up remaining space */
+            overflow-x: hidden; /* Prevent horizontal overflow */
+        }
+
+        /* Prevent the content from overlapping with the sidebar */
+        @media (max-width: 768px) {
+            .content {
+                margin-left: 0; /* Remove margin when screen is small */
+                width: 100%; /* Ensure content takes up the full width */
+            }
+
+            .sidebar {
+                width: 200px; /* Adjust sidebar width on smaller screens */
+            }
+
+            .sidebar img {
+                width: 100px; /* Adjust logo size on smaller screens */
+                height: 100px;
+            }
+
+            #nombreUsuario {
+                font-size: 0.9rem; /* Smaller text for the user name */
+            }
+        }
+
+        .bienvenida-container {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 70px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            margin-top: 70px;
+            max-width: 600px;
+        }
+
+        .bienvenida-container h2 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .bienvenida-container p {
+            font-size: 1.1rem;
+        }
+
+        .producto-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(229, 215, 215, 0.2);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 760px;
+        }
+
+        .producto-card button {
+            margin-left: 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #e2a5d9;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Modal Estilo */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-content h3 {
+            text-align: center;
+            color: #7a00a3;
+        }
+
+        .modal-content label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .modal-content input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        .modal-content button {
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .modal-content button[type="submit"] {
+            background-color: #a300cc;
+            color: white;
+        }
+
+        .modal-content button[type="submit"]:hover {
+            background-color: #7a00a3;
+        }
+
+        .modal-content button[type="button"] {
+            background-color: #ccc;
+            color: black;
+        }
+
+        .modal-content button[type="button"]:hover {
+            background-color: #bbb;
+        }
+
+        #seccion-clientes {
+            padding: 20px;
+        }
+
+        .productos-lista {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* Estilo de la tarjeta de cliente para que sea más transparente y similar a la de productos */
+        .cliente {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.2); /* Fondo semi-transparente */
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Sombra sutil para resaltar */
+        }
+        .cliente-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(229, 215, 215, 0.2);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 700px;
+        }
+        /* Ajustes a los textos dentro de la tarjeta de cliente */
+        .cliente h4 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff; /* Texto blanco para mejor contraste */
+        }
+
+        .cliente p {
+            margin: 5px 0;
+            color: #ddd; /* Color de texto más claro para mayor contraste */
+        }
+
+        /* Botones de la tarjeta de cliente */
+        .cliente button {
+            margin-left: 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #e2a5d9;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cliente button:hover {
+            background-color: #d08ac6;
+        }
+
+        /* BOTON DE CERRAR SESION */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .header h1 {
+            margin: 0 auto;
+        }
+
+        .logout-top {
+            background-color: #e2a5d9;
+            border: none;
+            padding: 8px 16px;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 120px; /* Fuerza el mismo ancho mínimo */
+            text-align: center;
+        }
+
+        .spacer {
+            width: 120px; /* mismo ancho aproximado que el botón */
+        }
+
+        
+        .home-btn {
+            background-color: #e2a5d9;
+            border: none;
+            padding: 8px 16px;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            
+        }
+
+        .home-btn img {
+            width: 20px; /* Ajusta el tamaño del ícono */
+            height: 20px;
+            vertical-align: middle;
+        }
+
+
+        .header-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;            /* espacio entre Inicio y Cerrar sesión */
+        }
+        #seccion-usuarios {
+        padding: 20px;
+        }
+
+        .btn-agregar {
+        padding: 10px 20px;
+        margin-bottom: 15px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        }
+
+        table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        }
+
+        th, td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+        }
+
+        th {
+        background-color: #f0f0f0;
+        }
+
+        .modal {
+        display: none;
+        position: fixed;
+        z-index: 10;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        justify-content: center;
+        align-items: center;
+        }
+
+        .modal-contenido {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        width: 400px;
+        }
+
+        .modal-botones {
+        margin-top: 15px;
+        text-align: right;
+        }
+
+        .btn-guardar {
+        padding: 8px 16px;
+        background-color: #2196f3;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        }
+
+        .btn-cancelar {
+        padding: 8px 16px;
+        background-color: #f44336;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        margin-left: 10px;
+        }
+
+        .cuadro-blanco-config {
+        background-color: #fdf0f5; /* fondo rosa pálido */
+        color: black !important;   /* texto negro dentro de este cuadro */
+        padding: 20px;
+        border-radius: 10px;
+        box-sizing: border-box;
+        width: 100%;
+        }
+
+                /* Estilos mejorados para el modal */
+        .modal-historial {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        .modal-contenido {
+            background-color: #fff;
+            border-radius: 6px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            width: 60%;
+            min-width: 500px;
+            max-width: 600px;
+            max-height: 50vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-cabecera {
+            background-color: #a300cc;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-cabecera h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .cerrar-modal {
+            font-size: 1.4rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: 0.2s;
+        }
+
+        .cerrar-modal:hover {
+            opacity: 0.8;
+        }
+
+        .modal-cuerpo {
+            padding: 0;
+            overflow-y: auto;
+            max-height: calc(70vh - 120px);
+        }
+
+        .tabla-historial {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .tabla-historial th, 
+        .tabla-historial td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .tabla-historial th {
+            background-color: #f5f7fa;
+            color: #4a5568;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            white-space: nowrap;
+        }
+
+        .tabla-historial td {
+            color: #4a5568;
+        }
+
+        .tabla-historial tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .modal-pie {
+            padding: 12px 20px;
+            background-color: #f5f7fa;
+            text-align: right;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .btn-cerrar {
+            background-color: #a300cc;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-cerrar:hover {
+            background-color: #3a5a9f;
+            transform: translateY(-1px);
+        }
+
+        /* Scrollbar personalizado */
+        .modal-cuerpo::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal-cuerpo::-webkit-scrollbar-thumb {
+            background-color: #cbd5e0;
+            border-radius: 3px;
+        }
+
+        .modal-cuerpo::-webkit-scrollbar-thumb:hover {
+            background-color: #a0aec0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .modal-contenido {
+                width: 90%;
+                min-width: unset;
+                max-width: 95%;
+            }
+            
+            .tabla-historial th, 
+            .tabla-historial td {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .backup-card {
+            background: rgba(0, 0, 0, 0.25); /* Fondo oscuro semitransparente */
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            color: #fff; /* Texto claro */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .backup-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+        }
+
+        .backup-card h3 {
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #fff; /* texto principal blanco */
+        }
+
+        .backup-card p {
+            color: #f1f1f1; /* gris claro para contraste */
+            margin-bottom: 15px;
+        }
+
+        /* Botones dentro de Backup */
+        .backup-card button {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Colores personalizados */
+        .btn-backup-completo {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-backup-incremental {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-backup-restaurar {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-backup-actualizar {
+            background-color: #7f8c8d;
+            color: white;
+        }
+
+        /* Estilos para la barra inferior de la bitácora */
+        /* Estilos para la barra inferior de la bitácora */
+        .bitacora {
+            color: #f1f5f9;           /* texto claro */
+            padding: 12px 16px;
+            border-top: 1px solid #334155;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+
+        /* Estilos para el modal de transacción */
+        .modal-transaccion {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .modal-transaccion-contenido {
+            background: linear-gradient(135deg, #2c3e50, #4a69bd);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .transaccion-spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .transaccion-titulo {
+            margin: 0 0 15px;
+            color: #ecf0f1;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .transaccion-mensaje {
+            margin: 0;
+            color: #bdc3c7;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Estilo para el resumen de transacción */
+        .resumen-transaccion {
+            padding: 20px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid #28a745;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .resumen-transaccion h3 {
+            margin-top: 0;
+            color: #155724;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 10px;
+        }
+
+        .estado-transaccion {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .estado-exitosa {
+            background: #28a745;
+            color: white;
+        }
+
+        .estado-fallida {
+            background: #dc3545;
+            color: white;
+        }
+        /* Agrega esto en tu sección de estilos */
+/* Asegúrate de que este CSS esté en tu HTML */
+        #seccion-ventas,
+        #seccion-compras,
+        #seccion-proveedores,
+        #seccion-productos,
+        #seccion-clientes,
+        #seccion-configuracion,
+        #seccion-backups {
+            position: relative;
+            z-index: 1;
+            display: none; /* Esto asegura que todas empiecen ocultas */
+        }
+
+        #formVenta {
+            position: relative;
+            z-index: 2;
+            display: none; /* Esto asegura que el formulario empiece oculto */
+        }
+
+        #bienvenida {
+            display: block; /* Solo la bienvenida visible al inicio */
+        }
+
+
+                .seccion-oculta {
+            display: none !important;
+        }
+        
+        .seccion-visible {
+            display: block;
+        }
+        
+        #contenedor-principal {
+            width: 100%;
+            position: relative;
+        }
+        
+        #formVenta {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+
+<!-- SIDE BAR -->
+<body>
+    <div class="sidebar">
+        <img src="logo_fragancia-removebg-preview.png" alt="Perfil" />
+        <h2 id="nombreUsuario">Admin</h2>
+        <div class="menu">
+            <button onclick="mostrarSeccionProductos()"><img src="iconos/productos.png" alt="Productos" /> Productos</button>
+            <button onclick="mostrarSeccionClientes()"><img src="iconos/cliente.png" alt="Clientes" /> Clientes</button>
+            <button onclick="mostrarSeccionCompras()"><img src="iconos/compras.png" alt="Compras" /> Compras</button>
+            <button onclick="mostrarSeccionVentas()"><img src="iconos/ventas.png" alt="Ventas" /> Ventas</button>
+            <button onclick="mostrarSeccionProveedores()"><img src="iconos/proveedores.png" alt="Proveedores" /> Proveedores</button>
+            <button onclick="mostrarSeccionConfiguracion()"><img src="iconos/configuracion.png" alt="Configuración" /> Configuración</button>
+            <button onclick="mostrarSeccionBackups()"><img src="iconos/reportes.png" alt="Backups" /> Sistema de Backups</button>
+
+
+
+        </div>
+    </div>
+<!-- SIDE BAR -->
+    
+    <div class="content">
+        <div class="header">
+            <div class="spacer"></div> <!-- Espaciador -->
+            <h1>Panel de Administrador</h1>
+            <div class="header-buttons">
+                <button onclick="location.href='menu_administrador.html'" class="logout-top">
+                    Inicio
+                </button>
+                <button id="logoutBtn" class="logout-top">
+                    Cerrar sesión
+                </button>
+            </div>
+        </div>
+
+
+
+
+        <div id="bienvenida" class="bienvenida-container">
+            <h2 id="mensajeBienvenida">Bienvenido(a)</h2>
+            <p>Selecciona una opción del menú para comenzar a gestionar el sistema.</p>
+            <p id="fecha-hora-actual" style="margin-top: 10px; font-size: 1.1rem; color: white;"></p>
+
+        </div>
+
+        <!-- Sección de Productos -->
+        <div id="seccion-productos" style="display: none; width: 100%; max-width: 800px; margin: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h2>Listado de Productos</h2>
+                <div>
+                    <button onclick="verHistorialStock()" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white; margin-right: 10px;">
+                        <i class="fas fa-history"></i> Historial Stock
+                    </button>
+                    <button onclick="mostrarFormularioProducto()" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">
+                        <i class="fas fa-plus"></i> Agregar Producto
+                    </button>
+                </div>
+            </div>
+            <!-- Buscar producto -->
+            <div style="margin-top: 20px; display: flex; justify-content: space-between;">
+                <input type="text" id="searchBarProductos" placeholder="Buscar producto..." onkeyup="buscarProducto()" style="padding: 8px; border-radius: 5px; width: 100%;" />
+            </div>
+            <div id="lista-productos" style="margin-top: 20px;"></div>
+        </div>
+        
+        <!-- Modal Historial Stock -->
+        <!-- Modal de historial de stock -->
+        <!-- Modal Historial Stock -->
+        <div id="modalHistorial" class="modal-historial" style="display: none;">
+            <div class="modal-contenido">
+                <div class="modal-cabecera">
+                    <h3>Historial de Stock</h3>
+                    <span class="cerrar-modal" onclick="cerrarModalHistorial()">&times;</span>
+                </div>
+                
+                <div class="modal-cuerpo">
+                    <table class="tabla-historial">
+                        <thead>
+                            <tr>
+                                <th>ID Producto</th>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaHistorialStock"></tbody>
+                    </table>
+                </div>
+                
+                <div class="modal-pie">
+                    <button class="btn-cerrar" onclick="cerrarModalHistorial()">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Agregar/Editar Producto -->
+        <!-- Modal de agregar/editar producto -->
+        <div id="editModal" class="modal" style="display: none;">
+            <div class="modal-content" style="background: white; padding: 20px; border-radius: 10px; width: 100%; max-width: 500px;">
+                <h3 id="tituloModalProducto">Formulario - Productos</h3>
+                <form id="formProducto">        
+                    <input type="hidden" id="editProductoId" />
+
+                    <div>
+                        <label for="editNombre">Nombre:</label>
+                        <input type="text" id="editNombre" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label for="editDescripcion">Descripción:</label>
+                        <input type="text" id="editDescripcion" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label for="editPrecio">Precio:</label>
+                        <input type="number" id="editPrecio" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label for="editStock">Stock:</label>
+                        <input type="number" id="editStock" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <button type="submit" style="background-color: #4CAF50; padding: 10px; border: none; border-radius: 5px; color: white;">Guardar</button>
+                        <button type="button" onclick="cerrarModal()" style="background-color: #f44336; padding: 10px; border: none; border-radius: 5px; color: white;">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+
+        <!-- mostrar compras -->
+        <div id="seccion-compras" style="display: none; width: 100%; max-width: 800px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h2>Listado de Compras</h2>
+                <button onclick="mostrarFormularioCompra()" style="background-color: #e48eda; padding: 10px; border: none; border-radius: 5px; color: white;">Agregar Compra</button>
+            </div>
+            <div id="lista-compras" style="margin-top: 20px;"></div> <!-- ID corregido -->
+        </div>
+
+        <div id="contenido-principal" style="display: none; width: 100%; max-width: 800px;"></div>
+
+        <!-- Modal de Agregar/Editar Compra -->
+        <div id="editModalCompra" class="modal"> <!-- ID corregido -->
+            <div class="modal-content">
+                <h3>Formulario de Compra</h3>
+                <form id="formCompra">
+                    <input type="hidden" id="editCompraId">
+                    <label for="editProductoCompra">Producto:</label> <!-- Nombre corregido -->
+                    <input type="text" id="editProductoCompra" required>
+
+                    <label for="editProveedorCompra">Proveedor:</label> <!-- Nombre corregido -->
+                    <input type="text" id="editProveedorCompra" required>
+
+                    <label for="editCantidadCompra">Cantidad:</label> <!-- Nombre corregido -->
+                    <input type="number" id="editCantidadCompra" required>
+
+                    <label for="editFechaCompra">Fecha:</label> <!-- Nombre corregido -->
+                    <input type="date" id="editFechaCompra" required>
+
+                    <button type="submit">Guardar Compra</button>
+                    <button type="button" onclick="cerrarModalCompra()">Cancelar</button>
+                </form>
+            </div>
+        </div>
+
+
+        <!-- Sección Ventas -->
+<!-- Sección Ventas -->
+        <div id="seccion-ventas" style="display: none; width: 100%; max-width: 1000px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h2>Registro de Ventas</h2>
+                <button id="btnNuevaVenta" onclick="mostrarFormularioVenta()" 
+                    style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">
+                    Nueva Venta
+                </button>
+            </div>
+
+            <!-- Formulario de venta -->
+            <form id="formVenta" style="background-color: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-top: 15px; display: none;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label for="clienteVenta">Cliente:</label>
+                        <select id="clienteVenta" required style="width: 100%; padding: 8px; border-radius: 5px;">
+                            <option value="">Seleccione un cliente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="fechaVenta">Fecha:</label>
+                        <input type="date" id="fechaVenta" required style="width: 100%; padding: 8px; border-radius: 5px;">
+                        <script>
+                            // Establece la fecha de hoy automáticamente
+                            document.getElementById('fechaVenta').value = new Date().toISOString().split('T')[0];
+                        </script>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ccc;">
+                    <h4>Agregar Productos</h4>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; align-items: end;">
+                        <div>
+                            <label for="productoVenta">Producto:</label>
+                            <select id="productoVenta" required style="width: 100%; padding: 8px; border-radius: 5px;">
+                                <option value="">Seleccione un producto</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="cantidadVenta">Cantidad:</label>
+                            <input type="number" id="cantidadVenta" required min="1" style="width: 100%; padding: 8px; border-radius: 5px;">
+                        </div>
+                        <div>
+                            <button type="button" onclick="agregarProductoAVenta()" 
+                                style="background-color: #8e44ad; color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; width: 100%;">
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de productos añadidos -->
+                <div style="margin-top: 20px;">
+                    <h4>Productos en la Venta</h4>
+                    <table style="width: 100%; text-align: left; background-color: rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 10px;">
+                        <thead>
+                            <tr>
+                                <th style="color: black;">Producto</th>
+                                <th style="color: black;">Cantidad</th>
+                                <th style="color: black;">Precio Unitario</th>
+                                <th style="color: black;">Subtotal</th>
+                                <th style="color: black;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detalle-venta-body"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" style="text-align: right; font-weight: bold; color: black;">Total:</td>
+                                <td id="total-venta" style="font-weight: bold; color: black;">Q0.00</td>
+                                <td style="color: black;"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div style="margin-top: 20px; text-align: right;">
+                    <button type="button" onclick="guardarVenta()" 
+                        style="background-color: #27ae60; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; margin-right: 10px;">
+                        Guardar Venta
+                    </button>
+                    <button type="button" onclick="limpiarFormularioVenta()" 
+                        style="background-color: #e74c3c; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+
+            <!-- Bitácora -->
+            <div id="bitacora-ventas-section" style="display:none; margin-top: 30px;">
+                <h3>Bitácora de Transacciones</h3>
+                <button onclick="cargarBitacoraVentas()" 
+                    style="background-color: #6c757d; color: rgb(255, 255, 255); padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; margin-bottom: 10px;">
+                    Ver bitácora
+                </button>
+                <div id="bitacora-ventas-container"></div>
+            </div>
+
+            <!-- Historial de ventas -->
+            <div id="historial-ventas-section" style="display:none; margin-top: 30px;">
+                <h3>Historial de Ventas</h3>
+                <div style="max-height: 400px; overflow-y: auto; border: 2px solid #e2a5d9; border-radius: 8px;">
+                    <table id="tablaVentas" style="width: 100%; border-collapse: collapse; background-color: rgba(255, 255, 255, 0.1);">
+                        <thead>
+                            <tr style="background-color: rgba(0, 0, 0, 0.3);">
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">ID</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Cliente</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Productos</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Total</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Fecha</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        
+
+    <!-- mostrar clientes -->
+    <!-- mostrar clientes -->
+    <div id="seccion-clientes" style="display: none; width: 100%; max-width: 800px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+            <h2>Listado de Clientes</h2>
+            <button onclick="mostrarFormularioCliente()" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">Agregar Cliente</button>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; justify-content: space-between;">
+            <input type="text" id="searchBarClientes" placeholder="Buscar cliente..." onkeyup="buscarCliente()" style="padding: 8px; border-radius: 5px; width: 100%;" />
+        </div>
+
+        <div id="lista-clientes" style="margin-top: 20px;"></div>>
+
+        <!-- Modal de agregar/editar cliente -->
+        <div id="formulario-editar-cliente" class="modal" style="display: none;">
+            <div class="modal-content" style="background: white; padding: 20px; border-radius: 10px; width: 100%; max-width: 500px;">
+                <h3 id="tituloModalCliente">Agregar Cliente</h3>
+                <form id="formEditCliente">
+                    <div>
+                        <label>Nombre:</label>
+                        <input type="text" id="nombreCliente" required style="width: 100%; padding: 8px; margin-bottom: 10px;"/>
+                    </div>
+                    <div>
+                        <label>Apellido:</label>
+                        <input type="text" id="apellidoCliente" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label>NIT:</label>
+                        <input type="text" id="nitCliente" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label>Teléfono:</label>
+                        <input type="text" id="telefonoCliente" required style="width: 100%; padding: 8px; margin-bottom: 10px;"/>
+                    </div>
+                    <div>
+                        <label>Email:</label>
+                        <input type="email" id="emailCliente" required style="width: 100%; padding: 8px; margin-bottom: 10px;"/>
+                    </div>
+                    <div>
+                        <label>Dirección:</label>
+                        <input type="text" id="direccionCliente" required style="width: 100%; padding: 8px; margin-bottom: 10px;"/>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <button type="submit" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">Guardar</button>
+                        <button type="button" onclick="cerrarModalCliente()" style="background-color: #f0b0b0; padding: 10px; border: none; border-radius: 5px; color: white;">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+     <!-- mostrar compras -->
+
+    <!-- Modal de Agregar/Editar Compra ELIMINADO -->
+<!-- Modal de Agregar/Editar Compra -->
+
+
+
+
+    <!-- mostrar proveedores -->
+    <!-- SECCIÓN PROVEEDORES -->
+    <div id="seccion-proveedores" style="display: none; width: 100%; max-width: 800px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+            <h2>Listado de Proveedores</h2>
+            <button onclick="mostrarFormularioProveedor()" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">Agregar Proveedor</button>
+        </div>
+    
+        <div style="margin-top: 20px; display: flex; justify-content: space-between;">
+            <input type="text" id="searchBarProveedores" placeholder="Buscar proveedor..." onkeyup="buscarProveedor()" style="padding: 8px; border-radius: 5px; width: 100%;" />
+        </div>
+    
+        <div id="lista-proveedores" style="margin-top: 20px;"></div>
+    
+        <!-- Modal de agregar/editar proveedor -->
+        <div id="formulario-editar-proveedor" class="modal" style="display: none;">
+            <div class="modal-content" style="background: rgb(255, 255, 255); padding: 20px; border-radius: 10px; width: 100%; max-width: 500px;">
+                <h3 id="tituloModalProveedor">Agregar Proveedor</h3>
+                <form id="formEditProveedor">
+                    <div>
+                        <label>Nombre:</label>
+                        <input type="text" id="nombreProveedor" required style="width: 100%; padding: 8px; margin-bottom: 10px;"/>
+                    </div>
+                    <div>
+                        <label>Contacto:</label>
+                        <input type="text" id="contactoProveedor" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label>Teléfono:</label>
+                        <input type="text" id="telefonoProveedor" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label>Email:</label>
+                        <input type="email" id="emailProveedor" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div>
+                        <label>Dirección:</label>
+                        <input type="text" id="direccionProveedor" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <button type="submit" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">Guardar</button>
+                        <button type="button" onclick="cerrarModalProveedor()" style="background-color: #f0b0b0; padding: 10px; border: none; border-radius: 5px; color: white;">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN CONFIGURACIÓN: GESTIÓN DE USUARIOS -->
+    <div id="seccion-configuracion" style="display: none; width: 100%; max-width: 850px;">
+
+    <!-- Título y botón con fondo oscuro y texto blanco -->
+    <div class="header-config" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; color: white;">
+        <h2>Gestión de Usuarios</h2>
+        <button onclick="abrirModalUsuario()" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">Nuevo Usuario</button>
+    </div>
+
+    <!-- Contenedor con fondo claro y texto negro SOLO para la tabla -->
+    <div class="tabla-config" style="background-color: #fdf0f5; color: black; padding: 20px; border-radius: 10px; margin-top: 15px;">
+        <table style="width: 100%; margin-top: 0; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f2f2f2;">
+            <th style="padding: 10px; border: 1px solid #e2a5d9;">Usuario</th>
+            <th style="padding: 10px; border: 1px solid #e2a5d9;">Empleado</th>
+            <th style="padding: 10px; border: 1px solid #e2a5d9;">Rol</th>
+            <th style="padding: 10px; border: 1px solid #e2a5d9;">Estado</th>
+            <th style="padding: 10px; border: 1px solid #e2a5d9;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tbody-usuarios"></tbody>
+        </table>
+    </div>
+
+    </div>
+
+
+
+    <!-- MODAL USUARIO -->
+    <!-- MODAL USUARIO -->
+    <div id="modal-usuario" class="modal" style="display: none;">
+    <div class="modal-content" style="background: rgb(255, 255, 255); padding: 20px; border-radius: 10px; width: 100%; max-width: 400px;">
+        <h3 id="modal-titulo" style="margin-top: 0;">Nuevo Usuario</h3>
+        <form id="form-usuario">
+        <div>
+            <label>Nombre de usuario:</label>
+            <input type="text" id="nombre_usuario" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+        </div>
+        <div>
+            <label>Contraseña:</label>
+            <input type="password" id="contraseña" required style="width: 100%; padding: 8px; margin-bottom: 10px;" />
+        </div>
+        <div>
+            <label>Empleado:</label>
+            <select id="empleado" required style="width: 100%; padding: 8px; margin-bottom: 10px;"></select>
+        </div>
+        <div>
+            <label>Rol:</label>
+            <select id="rol" required style="width: 100%; padding: 8px; margin-bottom: 10px;"></select>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+            <button type="submit" style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">Guardar</button>
+            <button type="button" onclick="cerrarModalUsuario()" style="background-color: #f0b0b0; padding: 10px; border: none; border-radius: 5px; color: white;">Cancelar</button>
+        </div>
+        </form>
+    </div>
+    </div>
+
+    <!-- BACKUPS -->
+    <!-- BACKUPS -->
+    <div id="seccion-backups" style="display: none; width: 100%; max-width: 1200px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+            <h2 style="color: #ffffff;">Sistema de Backups y Bitácora</h2>
+        </div>
+
+        <!-- Tarjetas de acciones de backup -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+            
+            <!-- Backup Completo -->
+            <div class="backup-card">
+                <h3>Backup Completo</h3>
+                <p>Copia de seguridad de toda la base de datos</p>
+                <button class="btn-backup-completo" onclick="realizarBackup('completo')">
+                    Realizar Backup Completo
+                </button>
+            </div>
+
+            <!-- Backup Incremental -->
+            <div class="backup-card">
+                <h3>Backup Incremental</h3>
+                <p>Solo tablas críticas (ventas, compras, productos)</p>
+                <button class="btn-backup-incremental" onclick="realizarBackup('incremental')">
+                    Realizar Backup Incremental
+                </button>
+            </div>
+        </div>
+
+        <!-- Restaurar Backup -->
+        <div class="backup-card" style="margin-top:20px; text-align:left;">
+            <h3>Restaurar Backup</h3>
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                <select id="selectBackup" 
+                        style="flex: 1; padding: 10px; border-radius: 5px; border: none; background: rgba(255,255,255,0.2); color: #ffffff;">
+                    <option value="">Seleccionar archivo de backup...</option>
+                </select>
+                <button class="btn-backup-actualizar" onclick="cargarBackups()">Actualizar</button>
+                <button class="btn-backup-restaurar" onclick="restaurarBackup()">Restaurar Backup</button>
+            </div>
+        </div>
+
+        <!-- Lista de Backups -->
+        <div style="margin-top: 30px;">
+            <h3 style="color: #ffffff;">Archivos de Backup Disponibles</h3>
+            <div id="listaBackups" style="margin-top: 15px; color:#ffffff;">
+            </div>
+        </div>
+
+        <!-- Bitácora del Sistema -->
+        <div style="margin-top: 30px;">
+            <div style="display: flex; align-items: center;">
+                <h3 style="color: #ffffff;">Bitácora del Sistema</h3>
+                <button class="btn-backup-actualizar" style="margin-left: 15px;" onclick="cargarBitacora()">
+                    Actualizar Bitácora
+                </button>
+            </div>
+            <div id="tablaBitacora" class="backup-card bitacora" style="margin-top: 15px; text-align:left; color:#ffffff;">
+            </div>
+        </div>
+    </div>
+
+
+    <!-------------------------------------------------------------------------SCRIPTS--------------------------------------------------------------------------------------------------------->
+    
+    <!------------------------------------------------------------------------ PRODUCTOS --------------------------------------------------------------------------------->
+    <!-- PAGINA PRINCIPAl -->
+    <!-- PRUEBA DE SCRIPT-->
+
+
+    <script>
+        window.onload = async () => {
+            const token = localStorage.getItem('token');
+            const nombre = localStorage.getItem('nombre_usuario');
+    
+            if (!token) {
+                alert('No estás logueado');
+                return window.location.href = 'login.html';
+            }
+    
+            try {
+                const response = await fetch('http://172.20.10.2:5000/api/verify-session', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+    
+                const data = await response.json();
+    
+                if (!data.isAuthenticated || data.rol !== 'admin') {
+                    alert('Acceso no autorizado.');
+                    return window.location.href = 'login.html';
+                }
+    
+                const nombreUsuario = nombre || 'Admin';
+                document.getElementById('nombreUsuario').innerText = nombreUsuario;
+                document.getElementById('mensajeBienvenida').innerText = `¡Bienvenido(a), ${nombreUsuario}!`;
+    
+            } catch (error) {
+                console.error('Error al verificar sesión:', error);
+                alert('Error al verificar la sesión.');
+                window.location.href = 'login.html';
+            }
+        };
+
+        // boton de cerrar sesion
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        });
+
+        // parte que muestra la fecha en la pagina
+        function mostrarFechaHoraActual() {
+            const ahora = new Date();
+            const fecha = ahora.toLocaleDateString('es-ES', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const hora = ahora.toLocaleTimeString('es-ES');
+            const texto = `${fecha} - ${hora}`;
+            const elemento = document.getElementById('fecha-hora-actual');
+            if (elemento) {
+                elemento.textContent = texto;
+            }
+            }
+
+            mostrarFechaHoraActual();
+            setInterval(mostrarFechaHoraActual, 1000);
+
+    
+        // ======================= UTILIDAD GENERAL ============================
+        // === UTILIDAD GENERAL ===
+        // Función para ocultar todas las secciones (MODIFICADA)
+        function ocultarTodasLasSecciones() {
+            // Ocultar todas las secciones principales
+            const secciones = [
+                'bienvenida',
+                'seccion-productos',
+                'seccion-clientes',
+                'seccion-compras',
+                'seccion-ventas',
+                'seccion-proveedores',
+                'seccion-configuracion',
+                'seccion-backups'
+            ];
+
+            secciones.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+
+            // También ocultar el formulario de ventas si existe
+            const formVenta = document.getElementById('formVenta');
+            if (formVenta) formVenta.style.display = 'none';
+            
+            // Ocultar cualquier modal de transacción de ventas
+            const modalTransaccion = document.getElementById('modal-transaccion-venta');
+            if (modalTransaccion) modalTransaccion.style.display = 'none';
+            
+            // Ocultar cualquier modal de bitácora
+            const modalBitacora = document.getElementById('modal-bitacora-ventas');
+            if (modalBitacora) modalBitacora.style.display = 'none';
+            
+            // Ocultar cualquier modal de detalle
+            const modalDetalle = document.getElementById('modal-detalle-venta');
+            if (modalDetalle) modalDetalle.style.display = 'none';
+            
+            // Eliminar cualquier resumen de transacción
+            const resumenTransaccion = document.getElementById('resumen-transaccion');
+            if (resumenTransaccion) resumenTransaccion.remove();
+        }
+
+        // Función para mostrar la sección de ventas (NUEVA)
+        function mostrarSeccionVentas() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-ventas').style.display = 'block';
+            
+            // Inicializar la sección de ventas
+            inicializarSeccionVentas();
+        }
+
+        // Función para inicializar la sección de ventas (NUEVA)
+        function mostrarSeccionVentas() {
+            ocultarTodasLasSecciones();
+            document.getElementById("seccion-ventas").style.display = "block";
+
+            // Mostrar solo el historial de ventas
+            document.getElementById("historial-ventas-section").style.display = "block";
+
+            // La bitácora se mantiene visible, pero vacía, esperando al botón
+            document.getElementById("bitacora-ventas-section").style.display = "block";
+
+            if (typeof cargarVentas === "function") {
+                cargarVentas();
+            }
+        }
+
+        // Las demás funciones para mostrar secciones (mantener igual)
+        function mostrarSeccionProductos() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-productos').style.display = 'block';
+            if (typeof cargarProductos === 'function') cargarProductos();
+        }
+
+        function mostrarSeccionClientes() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-clientes').style.display = 'block';
+            if (typeof cargarClientes === 'function') cargarClientes();
+        }
+
+        function mostrarSeccionCompras() {
+            ocultarTodasLasSecciones();
+            document.getElementById("seccion-compras").style.display = "block";
+            // Aquí llamas a tu función de carga de compras
+            if (typeof cargarCompras === "function") {
+                cargarCompras();
+            }
+        }
+
+        function mostrarSeccionProveedores() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-proveedores').style.display = 'block';
+        }
+
+        function mostrarSeccionConfiguracion() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-configuracion').style.display = 'block';
+        }
+
+        function mostrarSeccionBackups() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-backups').style.display = 'block';
+        }
+
+        // Mostrar Proveedores
+        function mostrarSeccionProveedores() {
+            ocultarTodasLasSecciones();
+            document.getElementById("seccion-proveedores").style.display = "block";
+            // Aquí llamas a tu función de carga de proveedores
+            if (typeof cargarProveedores === "function") {
+                cargarProveedores();
+            }
+        }
+
+    
+        // ======================= PRODUCTOS ============================
+        function mostrarSeccionProductos() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-productos').style.display = 'block';
+            cargarProductos();
+        }
+    
+        function cargarProductos() {
+            const token = localStorage.getItem('token');
+            fetch('http://172.20.10.2:5000/api/productos', {
+                headers: {
+                    Authorization: 'Bearer ' + token
+                }
+            })
+            .then(res => res.json())
+            .then(productos => {
+                const contenedor = document.getElementById('lista-productos');
+                contenedor.innerHTML = '';
+                productos.forEach(p => {
+                    const item = document.createElement('div');
+                    item.className = 'producto-card';
+                        item.innerHTML = `
+                            <div>
+                                <h4>${p.nombre}</h4>
+                                <p>${p.descripcion}</p>
+                                <p><strong>Precio:</strong> Q${p.precio} | <strong>Stock:</strong> ${p.stock}</p>
+                            </div>
+                            <div>
+                                <button onclick="mostrarModalEdicion(${p.id_producto})">Editar</button>
+                                <button onclick="eliminarProducto(${p.id_producto})">Eliminar</button>
+                            </div>
+                        `;
+                    contenedor.appendChild(item);
+                });
+            });
+        }
+
+
+    
+        function mostrarFormularioProducto() {
+            document.getElementById('tituloModalProducto').textContent = 'Agregar Producto';
+            document.getElementById('editModal').style.display = 'flex';
+            document.getElementById('formProducto').reset();
+            document.getElementById('editProductoId').value = '';
+        }
+
+        
+        function cerrarModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+    
+        document.getElementById('formProducto').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editProductoId').value;
+            const nombre = document.getElementById('editNombre').value;
+            const descripcion = document.getElementById('editDescripcion').value;
+            const precio = document.getElementById('editPrecio').value;
+            const stock = document.getElementById('editStock').value;
+    
+            const token = localStorage.getItem('token');
+            const url = id ? `http://172.20.10.2:5000/api/productos/${id}` : 'http://172.20.10.2:5000/api/productos';
+            const method = id ? 'PUT' : 'POST';
+    
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ nombre, descripcion, precio, stock })
+                });
+    
+                if (res.ok) {
+                    alert('Producto guardado');
+                    cargarProductos();
+                    cerrarModal();
+                } else {
+                    const error = await res.json();
+                    alert('Error: ' + error.message);
+                }
+            } catch (error) {
+                alert('Error en la solicitud');
+            }
+        });
+    
+        function mostrarModalEdicion(id) {
+            const token = localStorage.getItem('token');
+            fetch(`http://172.20.10.2:5000/api/productos/${id}`, {
+                headers: {
+                    Authorization: 'Bearer ' + token
+                }
+            })
+            .then(res => res.json())
+            .then(producto => {
+                document.getElementById('editProductoId').value = producto.id_producto;
+                document.getElementById('editNombre').value = producto.nombre;
+                document.getElementById('editDescripcion').value = producto.descripcion;
+                document.getElementById('editPrecio').value = producto.precio;
+                document.getElementById('editStock').value = producto.stock;
+    
+                document.getElementById('editModal').style.display = 'flex';
+            });
+        }
+    
+        function eliminarProducto(id) {
+            const token = localStorage.getItem('token');
+            if (!confirm("¿Estás seguro de eliminar este producto?")) return;
+
+            fetch(`http://172.20.10.2:5000/api/productos/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: 'Bearer ' + token
+                }
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert('Producto eliminado');
+                    cargarProductos();
+                } else {
+                    alert('Error al eliminar el producto');
+                }
+            });
+        }
+
+
+        const verHistorialStock = async () => {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/historial', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) throw new Error('Error al cargar el historial');
+                
+                const data = await response.json();
+                mostrarModalHistorial(data);
+            } catch (error) {
+                console.error('Error:', error);
+                alert(error.message);
+            }
+        };
+
+        const mostrarModalHistorial = (historial) => {
+            const tbody = document.getElementById('tablaHistorialStock');
+            tbody.innerHTML = '';
+
+            if (!historial || !Array.isArray(historial) || historial.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="4">No hay registros de historial</td>`;
+                tbody.appendChild(row);
+            } else {
+                historial.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id_producto || 'N/A'}</td>
+                    <td>${new Date(item.fecha).toLocaleString()}</td>
+                    <td>${item.tipo_movimiento || 'N/A'}</td>
+                    <td>${item.cantidad || '0'}</td>
+                    <td>${item.observaciones || '—'}</td>
+                `;
+                tbody.appendChild(row);
+                });
+            }
+
+            document.getElementById('modalHistorial').style.display = 'flex';
+        };
+
+        const cerrarModalHistorial = () => {
+            document.getElementById('modalHistorial').style.display = 'none';
+        };
+
+        function buscarProducto() {
+            const input = document.getElementById('searchBarProductos').value.toLowerCase();
+            const productos = document.querySelectorAll('.producto-card');
+
+            productos.forEach(producto => {
+                const texto = producto.innerText.toLowerCase();
+                producto.style.display = texto.includes(input) ? '' : 'none';
+            });
+        }
+
+    
+        // ======================= CLIENTES ============================
+        function mostrarSeccionClientes() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-clientes').style.display = 'block';
+            cargarClientes();
+        }
+    
+        async function cargarClientes() {
+            const token = localStorage.getItem('token');
+            const response = await fetch('http://172.20.10.2:5000/api/clientes', {
+                headers: {
+                    Authorization: 'Bearer ' + token
+                }
+            });
+            const clientes = await response.json();
+            const contenedor = document.getElementById('lista-clientes');
+            contenedor.innerHTML = '';
+    
+            clientes.forEach(cliente => {
+                const card = document.createElement('div');
+                card.className = 'card-cliente';
+                
+                card.style = `
+                    background: rgba(229, 215, 215, 0.2);
+                    padding: 20px;
+                    margin-bottom: 20px;
+                    border-radius: 10px;
+                    box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+                    width: 760px;
+                    max-width: 100%;
+                    font-family: Arial, sans-serif;
+                `;
+                card.innerHTML = `
+                    <h4>${cliente.nombre} ${cliente.apellido}</h4>
+                    <div style="display: flex; justify-content: space-between;">
+                        <div style="flex: 1;">
+                            <p><strong>Email:</strong> ${cliente.email}</p>
+                            <p><strong>Dirección:</strong> ${cliente.direccion}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p><strong>NIT:</strong> ${cliente.nit}</p>
+                            <p><strong>Teléfono:</strong> ${cliente.telefono}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <button onclick="mostrarFormularioEditarCliente(${cliente.id_cliente})" style="background-color: #e2a5d9; border: none; padding: 8px; border-radius: 5px; color: white;">Editar</button>
+                        <button onclick="eliminarCliente(${cliente.id_cliente})" style="background-color: #f0b0b0; border: none; padding: 8px; border-radius: 5px; color: white; margin-left: 10px;">Eliminar</button>
+                    </div>
+                `;
+
+
+
+                contenedor.appendChild(card);
+            });
+        }
+    
+        function mostrarFormularioCliente() {
+            document.getElementById('tituloModalCliente').innerText = 'Agregar Cliente';
+            document.getElementById('formulario-editar-cliente').style.display = 'flex';
+            document.getElementById('formEditCliente').reset();
+            document.getElementById('formEditCliente').setAttribute('data-id', '');
+        }
+    
+        async function mostrarFormularioEditarCliente(id_cliente) {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`http://172.20.10.2:5000/api/clientes/${id_cliente}`, {
+                headers: {
+                    Authorization: 'Bearer ' + token
+                }
+            });
+            const cliente = await res.json();
+    
+            document.getElementById('nombreCliente').value = cliente.nombre;
+            document.getElementById('apellidoCliente').value = cliente.apellido;
+            document.getElementById('nitCliente').value = cliente.nit;
+            document.getElementById('telefonoCliente').value = cliente.telefono;
+            document.getElementById('emailCliente').value = cliente.email;
+            document.getElementById('direccionCliente').value = cliente.direccion;
+            document.getElementById('formEditCliente').setAttribute('data-id', cliente.id_cliente);
+    
+            document.getElementById('tituloModalCliente').innerText = 'Editar Cliente';
+            document.getElementById('formulario-editar-cliente').style.display = 'flex';
+        }
+    
+        function cerrarModalCliente() {
+            document.getElementById('formulario-editar-cliente').style.display = 'none';
+        }
+    
+        document.getElementById('formEditCliente').addEventListener('submit', async function(e) {
+            e.preventDefault();
+    
+            const id_cliente = this.getAttribute('data-id');
+            const token = localStorage.getItem('token');
+    
+            const cliente = {
+                nombre: document.getElementById('nombreCliente').value,
+                apellido: document.getElementById('apellidoCliente').value,
+                nit: document.getElementById('nitCliente').value,
+                telefono: document.getElementById('telefonoCliente').value,
+                email: document.getElementById('emailCliente').value,
+                direccion: document.getElementById('direccionCliente').value
+            };
+
+            const url = id_cliente ? `http://172.20.10.2:5000/api/clientes/${id_cliente}` : 'http://172.20.10.2:5000/api/clientes';
+            const method = id_cliente ? 'PUT' : 'POST';
+    
+            const res = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(cliente)
+            });
+    
+            if (res.ok) {
+                alert('Cliente guardado exitosamente');
+                cargarClientes();
+                cerrarModalCliente();
+            } else {
+                const error = await res.json();
+                alert('Error: ' + (error.message || 'No se pudo guardar el cliente.'));
+            }
+        });
+    
+        async function eliminarCliente(id_cliente) {
+            const token = localStorage.getItem('token');
+            if (!confirm("¿Estás seguro de eliminar este cliente?")) return;
+
+            const res = await fetch(`http://172.20.10.2:5000/api/clientes/${id_cliente}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: 'Bearer ' + token
+                }
+            });
+    
+            if (res.ok) {
+                alert('Cliente eliminado correctamente');
+                cargarClientes();
+            } else {
+                alert('Error al eliminar el cliente');
+            }
+        }
+    
+        function buscarCliente() {
+            const input = document.getElementById('searchBarClientes').value.toLowerCase();
+            const clientes = document.querySelectorAll('.card-cliente');
+    
+            clientes.forEach(cliente => {
+                const texto = cliente.innerText.toLowerCase();
+                cliente.style.display = texto.includes(input) ? '' : 'none';
+            });
+        }
+
+
+        // === Funciones faltantes para que los botones onclick funcionen ===
+
+    </script>
+    
+</body>
+</html>

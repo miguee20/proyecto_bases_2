@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Fragancia - Vendedor</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:wght@500&family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(270deg, #ff0066, #ff4d94, #a300cc, #7a00a3);
+            background-size: 400% 400%;
+            animation: gradientAnimation 6s infinite alternate;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 20px 5px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: fixed;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .sidebar img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+        }
+
+        #nombreUsuario {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .menu button {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .menu button img {
+            transform: translateY(2px); 
+            width: 27px;
+            height: 27px;
+            margin-right: 15px;
+            vertical-align: middle;
+            object-fit: contain;
+        }
+
+        .menu button:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Content Section */
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            margin-left: 270px;
+            width: calc(100% - 270px);
+            overflow-x: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .sidebar {
+                width: 200px;
+            }
+
+            .sidebar img {
+                width: 100px;
+                height: 100px;
+            }
+
+            #nombreUsuario {
+                font-size: 0.9rem;
+            }
+        }
+
+        .bienvenida-container {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            margin-top: 40px;
+            max-width: 600px;
+        }
+
+        .bienvenida-container h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .bienvenida-container p {
+            font-size: 1.1rem;
+        }
+
+        .producto-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(229, 215, 215, 0.2);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .producto-card button {
+            margin-left: 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #e2a5d9;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Modal Estilo */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-content h3 {
+            text-align: center;
+            color: #7a00a3;
+        }
+
+        .modal-content label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .modal-content input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        .modal-content button {
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .modal-content button[type="submit"] {
+            background-color: #a300cc;
+            color: white;
+        }
+
+        .modal-content button[type="submit"]:hover {
+            background-color: #7a00a3;
+        }
+
+        .modal-content button[type="button"] {
+            background-color: #ccc;
+            color: black;
+        }
+
+        .modal-content button[type="button"]:hover {
+            background-color: #bbb;
+        }
+
+        .cliente-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(229, 215, 215, 0.2);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .cliente-card button {
+            margin-left: 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #e2a5d9;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .header h1 {
+            margin: 0 auto;
+        }
+
+        .logout-top {
+            background-color: #e2a5d9;
+            border: none;
+            padding: 8px 16px;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .spacer {
+            width: 120px;
+        }
+
+        .header-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        /* Sección Ventas */
+        #seccion-ventas {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .venta-card {
+            background-color: rgba(229, 215, 215, 0.2);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        /* Estilos para formulario de venta */
+        #formVenta {
+            background-color: rgba(255,255,255,0.1); 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin-top: 15px;
+        }
+
+        #detalle-venta-body td {
+            color: black;
+        }
+
+        #total-venta {
+            color: black;
+            font-weight: bold;
+        }
+
+        /* Modal de transacción */
+        #modal-transaccion-venta {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Modal de detalle de venta */
+        #modal-detalle-venta {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        /* Modal de bitácora */
+        #modal-bitacora-ventas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDE BAR -->
+    <div class="sidebar">
+        <img src="logo_fragancia-removebg-preview.png" alt="Perfil" />
+        <h2 id="nombreUsuario">Vendedor</h2>
+        <div class="menu">
+            <button onclick="mostrarSeccionProductos()"><img src="iconos/productos.png" alt="Productos" /> Productos</button>
+            <button onclick="mostrarSeccionClientes()"><img src="iconos/cliente.png" alt="Clientes" /> Clientes</button>
+            <button onclick="mostrarSeccionVentas()"><img src="iconos/ventas.png" alt="Ventas" /> Ventas</button>
+        </div>
+    </div>
+    <!-- SIDE BAR -->
+    
+    <div class="content">
+        <div class="header">
+            <div class="spacer"></div>
+            <h1>Panel de Vendedor</h1>
+            <div class="header-buttons">
+                <button onclick="location.href='menu_vendedor.html'" class="logout-top">
+                    Inicio
+                </button>
+                <button id="logoutBtn" class="logout-top">
+                    Cerrar sesión
+                </button>
+            </div>
+        </div>
+
+        <div id="bienvenida" class="bienvenida-container">
+            <h2 id="mensajeBienvenida">Bienvenido(a)</h2>
+            <p>Selecciona una opción del menú para comenzar a gestionar el sistema.</p>
+            <p id="fecha-hora-actual" style="margin-top: 10px; font-size: 1.1rem; color: white;"></p>
+        </div>
+
+        <!-- Sección Productos -->
+        <div id="seccion-productos" style="display: none; width: 100%; max-width: 800px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h2>Listado de Productos</h2>
+            </div>
+            <div id="lista-productos" style="margin-top: 20px;"></div>
+        </div>
+        
+        <!-- Sección Clientes -->
+        <div id="seccion-clientes" style="display: none; width: 100%; max-width: 800px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h2>Listado de Clientes</h2>
+            </div>
+            <div id="lista-clientes" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Sección Ventas -->
+        <div id="seccion-ventas" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                <h2>Registro de Ventas</h2>
+                <button id="btnNuevaVenta" onclick="mostrarFormularioVenta()" 
+                    style="background-color: #e2a5d9; padding: 10px; border: none; border-radius: 5px; color: white;">
+                    Nueva Venta
+                </button>
+            </div>
+
+            <!-- Formulario de venta -->
+            <form id="formVenta" style="display: none;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label for="clienteVenta">Cliente:</label>
+                        <select id="clienteVenta" required style="width: 100%; padding: 8px; border-radius: 5px;">
+                            <option value="">Seleccione un cliente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="fechaVenta">Fecha:</label>
+                        <input type="date" id="fechaVenta" required style="width: 100%; padding: 8px; border-radius: 5px;">
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ccc;">
+                    <h4>Agregar Productos</h4>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; align-items: end;">
+                        <div>
+                            <label for="productoVenta">Producto:</label>
+                            <select id="productoVenta" required style="width: 100%; padding: 8px; border-radius: 5px;">
+                                <option value="">Seleccione un producto</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="cantidadVenta">Cantidad:</label>
+                            <input type="number" id="cantidadVenta" required min="1" style="width: 100%; padding: 8px; border-radius: 5px;">
+                        </div>
+                        <div>
+                            <button type="button" onclick="agregarProductoAVenta()" 
+                                style="background-color: #8e44ad; color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; width: 100%;">
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de productos añadidos -->
+                <div style="margin-top: 20px;">
+                    <h4>Productos en la Venta</h4>
+                    <table style="width: 100%; text-align: left; background-color: rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 10px;">
+                        <thead>
+                            <tr>
+                                <th style="color: black;">Producto</th>
+                                <th style="color: black;">Cantidad</th>
+                                <th style="color: black;">Precio Unitario</th>
+                                <th style="color: black;">Subtotal</th>
+                                <th style="color: black;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detalle-venta-body"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" style="text-align: right; font-weight: bold; color: black;">Total:</td>
+                                <td id="total-venta" style="font-weight: bold; color: black;">Q0.00</td>
+                                <td style="color: black;"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div style="margin-top: 20px; text-align: right;">
+                    <button type="button" onclick="guardarVenta()" 
+                        style="background-color: #27ae60; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; margin-right: 10px;">
+                        Guardar Venta
+                    </button>
+                    <button type="button" onclick="limpiarFormularioVenta()" 
+                        style="background-color: #e74c3c; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+
+            <!-- Historial de ventas -->
+            <div id="historial-ventas-section" style="display:block; margin-top: 30px;">
+                <h3>Historial de Ventas</h3>
+                <div style="max-height: 400px; overflow-y: auto; border: 2px solid #e2a5d9; border-radius: 8px;">
+                    <table id="tablaVentas" style="width: 100%; border-collapse: collapse; background-color: rgba(255, 255, 255, 0.1);">
+                        <thead>
+                            <tr style="background-color: rgba(0, 0, 0, 0.3);">
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">ID</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Cliente</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Productos</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Total</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Fecha</th>
+                                <th style="padding: 10px; border-bottom: 1px solid #ccc; color: rgb(0, 0, 0);">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======================= FUNCIONES GENERALES ============================
+        window.onload = async () => {
+            const token = localStorage.getItem('token');
+            const nombre = localStorage.getItem('nombre_usuario');
+    
+            if (!token) {
+                alert('No estás logueado');
+                return window.location.href = 'login.html';
+            }
+    
+            try {
+                const response = await fetch('http://172.20.10.2:5000/api/verify-session', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+    
+                const data = await response.json();
+    
+                if (!data.isAuthenticated || data.rol !== 'vendedor') {
+                    alert('Acceso no autorizado.');
+                    return window.location.href = 'login.html';
+                }
+    
+                const nombreUsuario = nombre || 'Vendedor';
+                document.getElementById('nombreUsuario').innerText = nombreUsuario;
+                document.getElementById('mensajeBienvenida').innerText = `¡Bienvenido(a), ${nombreUsuario}!`;
+    
+            } catch (error) {
+                console.error('Error al verificar sesión:', error);
+                alert('Error al verificar la sesión.');
+                window.location.href = 'login.html';
+            }
+        };
+
+        // Botón de cerrar sesión
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        });
+
+        // Mostrar fecha y hora actual
+        function mostrarFechaHoraActual() {
+            const ahora = new Date();
+            const fecha = ahora.toLocaleDateString('es-ES', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const hora = ahora.toLocaleTimeString('es-ES');
+            const texto = `${fecha} - ${hora}`;
+            const elemento = document.getElementById('fecha-hora-actual');
+            if (elemento) {
+                elemento.textContent = texto;
+            }
+        }
+
+        mostrarFechaHoraActual();
+        setInterval(mostrarFechaHoraActual, 1000);
+
+        // Funciones para mostrar/ocultar secciones
+        function ocultarTodasLasSecciones() {
+            document.getElementById('bienvenida').style.display = 'none';
+            document.getElementById('seccion-productos').style.display = 'none';
+            document.getElementById('seccion-clientes').style.display = 'none';
+            document.getElementById('seccion-ventas').style.display = 'none';
+        }
+
+        function mostrarSeccionProductos() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-productos').style.display = 'block';
+            cargarProductos();
+        }
+
+        function mostrarSeccionClientes() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-clientes').style.display = 'block';
+            cargarClientes();
+        }
+
+        function mostrarSeccionVentas() {
+            ocultarTodasLasSecciones();
+            document.getElementById('seccion-ventas').style.display = 'block';
+            cargarVentas();
+        }
+
+        // ======================= FUNCIONES DE PRODUCTOS ============================
+        async function cargarProductos() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch('http://172.20.10.2:5000/api/productos', {
+                    headers: { Authorization: 'Bearer ' + token }
+                });
+                const productos = await res.json();
+                const contenedor = document.getElementById('lista-productos');
+                contenedor.innerHTML = '';
+                
+                productos.forEach(p => {
+                    const item = document.createElement('div');
+                    item.className = 'producto-card';
+                    item.innerHTML = `
+                        <div>
+                            <h4>${p.nombre}</h4>
+                            <p>${p.descripcion}</p>
+                            <p><strong>Precio:</strong> Q${p.precio} | <strong>Stock:</strong> ${p.stock}</p>
+                        </div>
+                    `;
+                    contenedor.appendChild(item);
+                });
+            } catch (error) {
+                console.error('Error al cargar productos:', error);
+                alert('Error al cargar los productos');
+            }
+        }
+
+        // ======================= FUNCIONES DE CLIENTES ============================
+        async function cargarClientes() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch('http://172.20.10.2:5000/api/clientes', {
+                    headers: { Authorization: 'Bearer ' + token }
+                });
+                const clientes = await res.json();
+                const contenedor = document.getElementById('lista-clientes');
+                contenedor.innerHTML = '';
+                
+                clientes.forEach(c => {
+                    const card = document.createElement('div');
+                    card.className = 'cliente-card';
+                    card.innerHTML = `
+                        <div>
+                            <h4>${c.nombre} ${c.apellido}</h4>
+                            <p><strong>Email:</strong> ${c.email}</p>
+                            <p><strong>Dirección:</strong> ${c.direccion}</p>
+                            <p><strong>NIT:</strong> ${c.nit}</p>
+                            <p><strong>Teléfono:</strong> ${c.telefono}</p>
+                        </div>
+                    `;
+                    contenedor.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error al cargar clientes:', error);
+                alert('Error al cargar los clientes');
+            }
+        }
+
+        // ======================= FUNCIONES DE VENTAS ============================
+        let productosVenta = [];
+
+        async function cargarDatosVenta() {
+          const token = localStorage.getItem('token');
+          
+          // Cargar clientes
+          const clientesResponse = await fetch('http://172.20.10.2:5000/api/clientes', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const clientes = await clientesResponse.json();
+          
+          const selectCliente = document.getElementById('clienteVenta');
+          selectCliente.innerHTML = '<option value="">Seleccione un cliente</option>';
+          clientes.forEach(cliente => {
+            const option = document.createElement('option');
+            option.value = cliente.id_cliente;
+            option.textContent = `${cliente.nombre} ${cliente.apellido}`;
+            selectCliente.appendChild(option);
+          });
+          
+          // Cargar productos
+          const productosResponse = await fetch('http://172.20.10.2:5000/api/productos', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const productos = await productosResponse.json();
+          
+          const selectProducto = document.getElementById('productoVenta');
+          selectProducto.innerHTML = '<option value="">Seleccione un producto</option>';
+          productos.forEach(producto => {
+            const option = document.createElement('option');
+            option.value = producto.id_producto;
+            option.textContent = `${producto.nombre} - Q${producto.precio}`;
+            option.setAttribute('data-precio', producto.precio);
+            selectProducto.appendChild(option);
+          });
+
+          // Establecer fecha actual
+          document.getElementById('fechaVenta').value = new Date().toISOString().split('T')[0];
+        }
+
+        // Modal de transacción
+        function mostrarModalTransaccion(mensaje) {
+            let modal = document.getElementById('modal-transaccion-venta');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'modal-transaccion-venta';
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.8);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 10000;
+                    color: white;
+                    font-family: Arial, sans-serif;
+                `;
+                
+                modal.innerHTML = `
+                    <div style="background: #2c3e50; padding: 30px; border-radius: 10px; text-align: center; max-width: 400px;">
+                        <div class="spinner" style="border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+                        <h3 style="margin: 0 0 15px; color: #ecf0f1;">Procesando Transacción</h3>
+                        <p id="transaccion-mensaje-venta" style="margin: 0; color: #bdc3c7;">${mensaje}</p>
+                    </div>
+                    <style>
+                        @keyframes spin {
+                            0% { transform: rotate(0deg); }
+                            100% { transform: rotate(360deg); }
+                        }
+                    </style>
+                `;
+                document.body.appendChild(modal);
+            } else {
+                modal.style.display = 'flex';
+                document.getElementById('transaccion-mensaje-venta').textContent = mensaje;
+            }
+        }
+
+        function actualizarMensajeTransaccion(mensaje) {
+            const mensajeElement = document.getElementById('transaccion-mensaje-venta');
+            if (mensajeElement) {
+                mensajeElement.textContent = mensaje;
+            }
+        }
+
+        function ocultarModalTransaccion() {
+            const modal = document.getElementById('modal-transaccion-venta');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Agregar producto a la venta actual
+        function agregarProductoAVenta() {
+          const id_producto = document.getElementById('productoVenta').value;
+          const nombreProducto = document.getElementById('productoVenta').selectedOptions[0].text;
+          const cantidad = parseInt(document.getElementById('cantidadVenta').value);
+          const precio = parseFloat(document.getElementById('productoVenta').selectedOptions[0].getAttribute('data-precio'));
+
+          if (!id_producto || isNaN(cantidad) || cantidad <= 0 || isNaN(precio)) {
+            return alert('Complete correctamente los campos del producto');
+          }
+
+          const subtotal = cantidad * precio;
+
+          const index = productosVenta.findIndex(p => p.id_producto === parseInt(id_producto));
+          
+          if (index !== -1) {
+            productosVenta[index].cantidad += cantidad;
+            productosVenta[index].subtotal = productosVenta[index].cantidad * precio;
+          } else {
+            productosVenta.push({
+              id_producto: parseInt(id_producto),
+              nombre: nombreProducto,
+              cantidad,
+              precio_unitario: precio,
+              subtotal
+            });
+          }
+
+          mostrarProductosVenta();
+          document.getElementById('cantidadVenta').value = '';
+        }
+
+        // Mostrar productos en la venta actual
+        function mostrarProductosVenta() {
+          const tbody = document.getElementById('detalle-venta-body');
+          tbody.innerHTML = '';
+          let granTotal = 0;
+
+          productosVenta.forEach((prod, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${prod.nombre}</td>
+              <td>${prod.cantidad}</td>
+              <td>Q${prod.precio_unitario.toFixed(2)}</td>
+              <td>Q${prod.subtotal.toFixed(2)}</td>
+              <td><button onclick="eliminarProductoVenta(${index})" style="color: red;">Eliminar</button></td>
+            `;
+            tbody.appendChild(tr);
+            granTotal += prod.subtotal;
+          });
+
+          // Actualizar total general
+          const totalElement = document.getElementById('total-venta');
+          if (totalElement) {
+            totalElement.textContent = `Q${granTotal.toFixed(2)}`;
+          }
+        }
+
+        // Eliminar producto de la venta actual
+        function eliminarProductoVenta(index) {
+          productosVenta.splice(index, 1);
+          mostrarProductosVenta();
+        }
+
+        // Guardar la venta con indicador de transacción
+        async function guardarVenta() {
+          const id_cliente = document.getElementById('clienteVenta').value;
+
+          if (!id_cliente) {
+            alert('Seleccione un cliente');
+            return;
+          }
+
+          if (productosVenta.length === 0) {
+            alert('Agregue al menos un producto a la venta');
+            return;
+          }
+
+          const token = localStorage.getItem('token');
+
+          // Mostrar modal de transacción
+          mostrarModalTransaccion('Iniciando proceso de venta...');
+
+          try {
+            actualizarMensajeTransaccion('Conectando con el servidor...');
+
+            const response = await fetch('http://172.20.10.2:5000/api/ventas', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+              },
+              body: JSON.stringify({
+                id_cliente,
+                productos: productosVenta.map(p => ({
+                  id_producto: p.id_producto,
+                  cantidad: p.cantidad,
+                  precio_unitario: p.precio_unitario
+                }))
+              })
+            });
+
+            if (!response.ok) {
+              const errorText = await response.text();
+              throw new Error(errorText || 'Error al registrar la venta');
+            }
+
+            const data = await response.json();
+            
+            // Simular pasos de la transacción para demostración visual
+            actualizarMensajeTransaccion('Procesando productos...');
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            actualizarMensajeTransaccion('Actualizando inventario...');
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            actualizarMensajeTransaccion('Finalizando transacción...');
+            await new Promise(resolve => setTimeout(resolve, 600));
+            
+            actualizarMensajeTransaccion('¡Transacción completada con éxito!');
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            ocultarModalTransaccion();
+            
+            mostrarResumenTransaccion(data);
+            
+            limpiarFormularioVenta();
+            cargarVentas();
+            
+          } catch (error) {
+            console.error(error);
+            actualizarMensajeTransaccion('Error: ' + error.message);
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            ocultarModalTransaccion();
+            alert('Error al registrar la venta: ' + error.message);
+          }
+        }
+
+        function mostrarResumenTransaccion(resultado) {
+            const resumen = `
+                <div style="padding: 20px; background: #d4edda; color: #155724; border-radius: 5px; margin: 20px 0; border-left: 4px solid #28a745;">
+                    <h3 style="margin-top: 0; color: #155724;">✅ Transacción Completada</h3>
+                    <p><strong>ID de Venta:</strong> ${resultado.id_venta}</p>
+                    <p><strong>Total:</strong> Q${resultado.total.toFixed(2)}</p>
+                    <p><strong>Productos procesados:</strong> ${productosVenta.length}</p>
+                    <p><strong>Hora de transacción:</strong> ${new Date().toLocaleTimeString()}</p>
+                    <p><strong>Estado:</strong> <span style="color: #28a745; font-weight: bold;">TRANSACCIÓN EXITOSA</span></p>
+                </div>
+            `;
+            
+            const seccionVentas = document.getElementById('seccion-ventas');
+            const existingResumen = document.getElementById('resumen-transaccion');
+            
+            if (existingResumen) {
+                existingResumen.remove();
+            }
+            
+            const div = document.createElement('div');
+            div.id = 'resumen-transaccion';
+            div.innerHTML = resumen;
+            seccionVentas.insertBefore(div, seccionVentas.firstChild);
+            
+            // Remover automáticamente después de 10 segundos
+            setTimeout(() => {
+                if (document.getElementById('resumen-transaccion')) {
+                    document.getElementById('resumen-transaccion').remove();
+                }
+            }, 10000);
+        }
+
+        async function cargarVentas() {
+          const token = localStorage.getItem('token');
+          
+          try {
+            const response = await fetch('http://172.20.10.2:5000/api/ventas', {
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            if (!response.ok) throw new Error('Error al cargar ventas');
+            
+            const ventas = await response.json();
+            const tbody = document.getElementById('tablaVentas').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            ventas.forEach(venta => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td style="padding: 10px; border-bottom: 1px solid #ccc; color: white;">${venta.id_venta}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ccc; color: white;">${venta.cliente}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ccc; color: white;">${venta.cantidad_productos} productos</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ccc; color: white;">Q${venta.total.toFixed(2)}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ccc; color: white;">${new Date(venta.fecha).toLocaleDateString()}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ccc; color: white;">
+                  <button onclick="verDetalleVenta(${venta.id_venta})" style="background-color: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Ver Detalle</button>
+                </td>
+              `;
+              tbody.appendChild(tr);
+            });
+            
+          } catch (error) {
+            console.error(error);
+            alert('Error al cargar las ventas');
+          }
+        }
+
+        async function verDetalleVenta(id_venta) {
+          const token = localStorage.getItem('token');
+          
+          try {
+            const response = await fetch(`http://172.20.10.2:5000/api/ventas/${id_venta}`, {
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            if (!response.ok) throw new Error('Error al cargar detalle de venta');
+            
+            const venta = await response.json();
+            
+            // Crear modal para mostrar el detalle
+            const modal = document.createElement('div');
+            modal.id = 'modal-detalle-venta';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.7);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background: white; padding: 20px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                    <h2 style="color: #333; margin-top: 0;">Detalle de Venta #${venta.id_venta}</h2>
+                    <p><strong>Cliente:</strong> ${venta.cliente}</p>
+                    <p><strong>Fecha:</strong> ${new Date(venta.fecha).toLocaleDateString()}</p>
+                    <p><strong>Total:</strong> Q${venta.total.toFixed(2)}</p>
+                    
+                    <h3 style="color: #333;">Productos</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <thead>
+                            <tr style="background-color: #f2f2f2;">
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Producto</th>
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Cantidad</th>
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Precio Unitario</th>
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${venta.productos.map(p => `
+                                <tr>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${p.nombre}</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">${p.cantidad}</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">Q${p.precio_unitario.toFixed(2)}</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">Q${p.subtotal.toFixed(2)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <button onclick="this.closest('#modal-detalle-venta').remove()" style="background-color: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Cerrar</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+          } catch (error) {
+            console.error(error);
+            alert('Error al cargar el detalle de la venta');
+          }
+        }
+
+        function mostrarFormularioVenta() {
+          document.getElementById('formVenta').style.display = 'block';
+          document.getElementById('historial-ventas-section').style.display = 'none';
+          productosVenta = [];
+          mostrarProductosVenta();
+          cargarDatosVenta();
+        }
+
+        function limpiarFormularioVenta() {
+          document.getElementById('formVenta').style.display = 'none';
+          document.getElementById('historial-ventas-section').style.display = 'block';
+          document.getElementById('clienteVenta').value = '';
+          productosVenta = [];
+        }
+    </script>
+</body>
+</html>
